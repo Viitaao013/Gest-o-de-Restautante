@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "A tenant in the SaaS system.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the restaurant" },
+        "slug": { "type": "string", "description": "Unique URL slug" },
+        "ownerId": { "type": "string", "description": "UID of the owner" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "plan": { "type": "string", "enum": ["free", "basic", "pro"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "ownerId", "createdAt", "plan", "active"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Staff or admin user.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "kitchen", "waiter", "cashier"] },
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" }
+      },
+      "required": ["restaurantId", "role", "email", "name"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Menu category.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "name": { "type": "string" },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["restaurantId", "name", "order", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Menu item.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "active": { "type": "boolean" },
+        "available": { "type": "boolean" }
+      },
+      "required": ["restaurantId", "categoryId", "name", "price", "active", "available"]
+    },
+    "Table": {
+      "title": "Table",
+      "description": "Restaurant table.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "number": { "type": "string" }
+      },
+      "required": ["restaurantId", "number"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string" },
+        "tableId": { "type": "string" },
+        "tableNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "name": { "type": "string" },
+              "price": { "type": "number" },
+              "quantity": { "type": "number" },
+              "notes": { "type": "string" }
+            },
+            "required": ["productId", "name", "price", "quantity"]
+          }
+        },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["new", "preparing", "ready", "delivered", "paid", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["restaurantId", "tableId", "tableNumber", "items", "total", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Tenants"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Staff and Admins"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Menu categories"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Menu products"
+    },
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/Table" },
+      "description": "Restaurant tables"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders"
+    }
+  }
+}
